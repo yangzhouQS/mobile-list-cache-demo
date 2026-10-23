@@ -2,7 +2,7 @@
   <div class="order-page">
     <div class="order-header">
       <div class="order-header-icon" @click="goBack">
-        <RectLeft></RectLeft>
+        <ChevronLeftIcon></ChevronLeftIcon>
       </div>
       <div class="order-header-title">新增订单</div>
       <div class="order-header-space"></div>
@@ -15,7 +15,7 @@
           <span :class="formData.material ? 'order-field-value-active' : 'order-field-value'">
             {{ formData.material ? formData.material.name : '去选择' }}
           </span>
-          <RectRight></RectRight>
+          <ChevronRightIcon></ChevronRightIcon>
         </div>
       </div>
 
@@ -25,7 +25,7 @@
           <span :class="formData.supplier ? 'order-field-value-active' : 'order-field-value'">
             {{ formData.supplier ? formData.supplier.name : '去选择' }}
           </span>
-          <RectRight></RectRight>
+          <ChevronRightIcon></ChevronRightIcon>
         </div>
       </div>
 
@@ -35,7 +35,7 @@
           <span :class="formData.staff ? 'order-field-value-active' : 'order-field-value'">
             {{ formData.staff ? `${formData.staff.name}（${formData.staff.code}）` : '去选择' }}
           </span>
-          <RectRight></RectRight>
+          <ChevronRightIcon></ChevronRightIcon>
         </div>
       </div>
 
@@ -50,7 +50,7 @@
         保存返回：列表跳过缓存全新渲染（PageCache 硬刷新）
       </div>
 
-      <nut-button block type="primary" :loading="isSaving" @click="handleSave">保存并返回</nut-button>
+      <t-button block theme="primary" :loading="isSaving" @click="handleSave">保存并返回</t-button>
     </div>
   </div>
 </template>
@@ -58,7 +58,7 @@
 <script setup lang="ts">
 import { onActivated, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { RectLeft, RectRight } from '@nutui/icons-vue'
+import { ChevronLeftIcon, ChevronRightIcon } from 'tdesign-icons-vue-next'
 import { backToList } from '../../utils/list-keep-alive'
 import {
   clearPendingSelection,
@@ -159,7 +159,7 @@ const goBack = () => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--nut-bg-color-page, #f5f6f7);
+  background: var(--td-bg-color-page, #f5f6f7);
 }
 
 .order-header {
@@ -169,7 +169,7 @@ const goBack = () => {
   padding: 0 12px;
   flex-shrink: 0;
   color: #fff;
-  background: var(--nut-primary-color, #165dff);
+  background: var(--td-brand-color, #165dff);
 
   .order-header-icon {
     font-size: 18px;
@@ -201,7 +201,7 @@ const goBack = () => {
 
   .order-field-label {
     font-size: 13px;
-    color: var(--nut-title-color2, #666);
+    color: var(--td-text-color-primary2, #666);
     margin-bottom: 6px;
   }
 
@@ -211,7 +211,7 @@ const goBack = () => {
     border: none;
     outline: none;
     font-size: 15px;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
   }
 
   .order-field-select {
@@ -219,23 +219,23 @@ const goBack = () => {
     align-items: center;
     justify-content: space-between;
     height: 24px;
-    color: var(--nut-help-color, #999);
+    color: var(--td-text-color-placeholder, #999);
   }
 
   .order-field-value-active {
     font-size: 15px;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
   }
 
   .order-field-value {
     font-size: 14px;
-    color: var(--nut-help-color, #999);
+    color: var(--td-text-color-placeholder, #999);
   }
 }
 
 .order-tip {
   font-size: 12px;
-  color: var(--nut-help-color, #999);
+  color: var(--td-text-color-placeholder, #999);
   margin-bottom: 16px;
   line-height: 18px;
 }

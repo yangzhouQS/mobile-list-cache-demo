@@ -14,8 +14,8 @@ import { expect, test, type Page } from '@playwright/test'
 /** 打开首页并进入订单列表，等待首屏数据 */
 async function gotoList(page: Page) {
   await page.goto('/')
-  // NutUI 按钮渲染为 view 标签，按 class + 文案定位
-  await page.locator('.nut-button', { hasText: '进入订单列表' }).click()
+  // TDesign 按钮渲染为真实 button 标签，按 class + 文案定位（与 role 无关，保持稳定的 DOM 定位）
+  await page.locator('.t-button', { hasText: '进入订单列表' }).click()
   await expect(page.locator('.order-card').first()).toBeVisible()
 }
 
@@ -80,7 +80,7 @@ test('arriving by push/replace also restores the cached list', async ({ page }) 
   await expect(page.getByText('单据编号')).toBeVisible()
 
   // push 方式到达列表
-  await page.locator('.nut-button', { hasText: 'push 到列表' }).click()
+  await page.locator('.t-button', { hasText: 'push 到列表' }).click()
   await expect(page.locator('.order-card').first()).toBeVisible()
   await expect
     .poll(async () => scrollEl.evaluate((el) => Math.round(el.scrollTop)))
@@ -89,7 +89,7 @@ test('arriving by push/replace also restores the cached list', async ({ page }) 
   // 再去详情后 replace 方式到达
   await visibleCard(page).click()
   await expect(page.getByText('单据编号')).toBeVisible()
-  await page.locator('.nut-button', { hasText: 'replace 到列表' }).click()
+  await page.locator('.t-button', { hasText: 'replace 到列表' }).click()
   await expect(page.locator('.order-card').first()).toBeVisible()
   await expect
     .poll(async () => scrollEl.evaluate((el) => Math.round(el.scrollTop)))
@@ -128,7 +128,7 @@ test('saving a new order hard-refreshes the list (fresh render, back to top)', a
   await expect(page.getByText('选择材料')).toBeVisible()
   await page.locator('.select-option').first().click()
   await expect(page.getByText('新增订单')).toBeVisible()
-  await page.locator('.nut-button', { hasText: '保存并返回' }).click()
+  await page.locator('.t-button', { hasText: '保存并返回' }).click()
   await expect(page.locator('.order-card').first()).toBeVisible()
 
   // 列表硬刷新：重新请求 + 回到顶部 + 全新实例
@@ -188,7 +188,7 @@ test('rapid navigation does not deadlock and cache still works', async ({ page }
 
   // 浏览器 back 到首页后再次进入（不同到达方式混合）
   await quick(page.goBack({ timeout: 2000, waitUntil: 'commit' }))
-  await page.locator('.nut-button', { hasText: '进入订单列表' }).click()
+  await page.locator('.t-button', { hasText: '进入订单列表' }).click()
   await expect(page.locator('.order-card').first()).toBeVisible({ timeout: 15_000 })
 
   // 缓存仍生效：整个过程的列表请求次数不变（未重新请求）
@@ -234,7 +234,7 @@ test('scroll position survives repeated detail round-trips (offscreen scroll-eve
  */
 async function gotoStockList(page: Page) {
   await page.goto('/')
-  await page.locator('.nut-button', { hasText: '库存模块' }).click()
+  await page.locator('.t-button', { hasText: '库存模块' }).click()
   await expect(page.locator('.stock-card').first()).toBeVisible()
 }
 
@@ -258,7 +258,7 @@ test('nested-route TSX module: leaf list cached by inner PageCache across detail
   // 三级详情往返（点击滚动后仍可见的卡片）
   await page.locator('.stock-card').nth(7).click()
   await expect(page.getByText('库存编号')).toBeVisible()
-  await page.locator('.nut-button', { hasText: 'back 返回列表' }).click()
+  await page.locator('.t-button', { hasText: 'back 返回列表' }).click()
   await expect(page.locator('.stock-card').first()).toBeVisible()
   await expect
     .poll(() => scrollEl.evaluate((el) => Math.round(el.scrollTop)))
@@ -268,7 +268,7 @@ test('nested-route TSX module: leaf list cached by inner PageCache across detail
   // 三级编辑 -> 取消返回（保持位置）
   await page.locator('.stock-card-btn').nth(5).click()
   await expect(page.getByText('库存数量（吨）')).toBeVisible()
-  await page.locator('.nut-button', { hasText: '取消返回' }).click()
+  await page.locator('.t-button', { hasText: '取消返回' }).click()
   await expect(page.locator('.stock-card').first()).toBeVisible()
   await expect
     .poll(() => scrollEl.evaluate((el) => Math.round(el.scrollTop)))
@@ -292,25 +292,25 @@ test('nested-route TSX module: push/replace arrival and hard refresh work with i
   // 详情页 push 到列表：命中嵌套缓存
   await page.locator('.stock-card').nth(3).click()
   await expect(page.getByText('库存编号')).toBeVisible()
-  await page.locator('.nut-button', { hasText: 'push 到列表' }).click()
+  await page.locator('.t-button', { hasText: 'push 到列表' }).click()
   await expect(page.locator('.stock-card').first()).toBeVisible()
   const countBefore = await stockRequestCount(page)
 
   // 详情页 replace 到列表：同样命中
   await page.locator('.stock-card').nth(3).click()
   await expect(page.getByText('库存编号')).toBeVisible()
-  await page.locator('.nut-button', { hasText: 'replace 到列表' }).click()
+  await page.locator('.t-button', { hasText: 'replace 到列表' }).click()
   await expect(page.locator('.stock-card').first()).toBeVisible()
   expect(await stockRequestCount(page)).toBe(countBefore)
 
   // 编辑开启硬刷新开关 -> 保存返回：嵌套 PageCache 走 markPageRefresh 全新渲染。
-  // 踩坑：真实点击 nut-switch 后必须等其状态提交再点保存——立即点击时保存按钮
-  // 的 click 偶发不触发（无 JS 报错、页面停在编辑页），合成 click 无此问题。
+  // 踩坑（NutUI 时期记录）：真实点击 switch 后紧接着点击按钮，按钮 click 偶发
+  // 不触发（无 JS 报错）。换 TDesign 后保留等待以防同类竞态，勿删。
   await page.locator('.stock-card-btn').nth(4).click()
   await expect(page.getByText('库存数量（吨）')).toBeVisible()
-  await page.locator('.nut-switch').click()
+  await page.locator('.t-switch').click()
   await page.waitForTimeout(300)
-  await page.locator('.nut-button', { hasText: '保存并返回' }).click()
+  await page.locator('.t-button', { hasText: '保存并返回' }).click()
   await expect(page.locator('.stock-card').first()).toBeVisible()
   expect(await stockRequestCount(page)).toBe(countBefore + 1)
   await expect

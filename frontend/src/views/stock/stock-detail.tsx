@@ -63,16 +63,16 @@ export default defineComponent({
               <div class="stock-info-value">{stockInfo.value.updateDate}</div>
             </div>
             <div class="stock-tip">返回列表后保持进入前的位置，不重新请求</div>
-            <nut-button block type="primary" onClick={goBack}>
+            <t-button block theme="primary" onClick={goBack}>
               back 返回列表
-            </nut-button>
+            </t-button>
             <div class="stock-nav-row">
-              <nut-button size="small" onClick={() => router.push('/stock/list')}>
+              <t-button size="small" onClick={() => router.push('/stock/list')}>
                 push 到列表
-              </nut-button>
-              <nut-button size="small" onClick={() => router.replace('/stock/list')}>
+              </t-button>
+              <t-button size="small" onClick={() => router.replace('/stock/list')}>
                 replace 到列表
-              </nut-button>
+              </t-button>
             </div>
           </div>
         )}

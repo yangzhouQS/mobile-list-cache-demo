@@ -70,18 +70,18 @@ export default defineComponent({
 
           <div class="stock-switch-row">
             <div class="stock-switch-label">保存后硬刷新（跳过缓存重建实例）</div>
-            <nut-switch v-model={isHardRefresh.value} />
+            <t-switch v-model={isHardRefresh.value} />
           </div>
           <div class="stock-tip">
             默认关闭：复用缓存实例仅重新请求数据；开启后下次到达全新渲染
           </div>
 
-          <nut-button block type="primary" loading={isSaving.value} onClick={handleSave}>
+          <t-button block theme="primary" loading={isSaving.value} onClick={handleSave}>
             保存并返回
-          </nut-button>
-          <nut-button block onClick={goBack} style={{ 'margin-top': '12px' }}>
+          </t-button>
+          <t-button block onClick={goBack} style={{ 'margin-top': '12px' }}>
             取消返回（保持位置）
-          </nut-button>
+          </t-button>
         </div>
       </div>
     )

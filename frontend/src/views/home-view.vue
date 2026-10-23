@@ -22,8 +22,8 @@
       </div>
     </div>
 
-    <nut-button block type="primary" size="large" @click="goOrderList">进入订单列表</nut-button>
-    <nut-button block size="large" class="home-gap" @click="goStockList">进入库存模块（三级路由 TSX）</nut-button>
+    <t-button block theme="primary" size="large" @click="goOrderList">进入订单列表</t-button>
+    <t-button block size="large" class="home-gap" @click="goStockList">进入库存模块（三级路由 TSX）</t-button>
   </div>
 </template>
 

@@ -2,7 +2,7 @@
   <div class="order-page">
     <div class="order-header">
       <div class="order-header-icon" @click="goBack">
-        <RectLeft></RectLeft>
+        <ChevronLeftIcon></ChevronLeftIcon>
       </div>
       <div class="order-header-title">订单列表（缓存演示）</div>
       <div class="order-header-action" @click="goAdd">新增</div>
@@ -44,7 +44,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { RectLeft } from '@nutui/icons-vue'
+import { ChevronLeftIcon } from 'tdesign-icons-vue-next'
 import { useListKeepAlive } from '../../utils/list-keep-alive'
 import { fetchOrderPage, requestStats } from '../../api/order'
 import type { OrderItem } from '../../api/order'
@@ -153,7 +153,7 @@ const goEdit = (id: number) => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--nut-bg-color-page, #f5f6f7);
+  background: var(--td-bg-color-page, #f5f6f7);
 }
 
 .order-header {
@@ -163,7 +163,7 @@ const goEdit = (id: number) => {
   padding: 0 12px;
   flex-shrink: 0;
   color: #fff;
-  background: var(--nut-primary-color, #165dff);
+  background: var(--td-brand-color, #165dff);
 
   .order-header-icon {
     font-size: 18px;
@@ -190,7 +190,7 @@ const goEdit = (id: number) => {
   flex-shrink: 0;
   padding: 6px 12px;
   font-size: 12px;
-  color: var(--nut-help-color, #999);
+  color: var(--td-text-color-placeholder, #999);
   background: #fff;
   border-bottom: 1px solid #eee;
 }
@@ -222,45 +222,45 @@ const goEdit = (id: number) => {
   .order-card-code {
     font-size: 15px;
     font-weight: 700;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
   }
 
   .order-card-status {
     font-size: 12px;
 
     &.order-card-status-已签收 {
-      color: var(--nut-primary-color, #165dff);
+      color: var(--td-brand-color, #165dff);
     }
 
     &.order-card-status-运输中 {
-      color: var(--nut-warning-color, #f90);
+      color: var(--td-warning-color, #f90);
     }
 
     &.order-card-status-待过磅 {
-      color: var(--nut-danger-color, #fa2c19);
+      color: var(--td-error-color, #fa2c19);
     }
   }
 
   .order-card-name {
     font-size: 14px;
-    color: var(--nut-title-color2, #666);
+    color: var(--td-text-color-primary2, #666);
   }
 
   .order-card-num {
     font-size: 14px;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
   }
 
   .order-card-date {
     font-size: 12px;
-    color: var(--nut-help-color, #999);
+    color: var(--td-text-color-placeholder, #999);
   }
 
   .order-card-btn {
     font-size: 12px;
-    color: var(--nut-primary-color, #165dff);
+    color: var(--td-brand-color, #165dff);
     padding: 2px 10px;
-    border: 1px solid var(--nut-primary-color, #165dff);
+    border: 1px solid var(--td-brand-color, #165dff);
     border-radius: 12px;
   }
 }
@@ -268,7 +268,7 @@ const goEdit = (id: number) => {
 .order-tip {
   text-align: center;
   font-size: 13px;
-  color: var(--nut-help-color, #999);
+  color: var(--td-text-color-placeholder, #999);
   padding: 8px 0 16px;
 }
 </style>

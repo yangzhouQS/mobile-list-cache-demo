@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
-import NutUI from '@nutui/nutui'
-import '@nutui/nutui/dist/style.css'
+import TDesign from 'tdesign-mobile-vue'
+import 'tdesign-mobile-vue/es/style/index.css'
 import App from './app.vue'
 import { router } from './router'
 import './styles/global.css'
@@ -8,6 +8,6 @@ import './styles/global.css'
 const app = createApp(App)
 
 app.use(router)
-app.use(NutUI)
+app.use(TDesign)
 
 app.mount('#app')

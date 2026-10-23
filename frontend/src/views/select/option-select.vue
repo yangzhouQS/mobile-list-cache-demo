@@ -2,7 +2,7 @@
   <div class="select-page">
     <div class="select-header">
       <div class="select-header-icon" @click="goBack">
-        <RectLeft></RectLeft>
+        <ChevronLeftIcon></ChevronLeftIcon>
       </div>
       <div class="select-header-title">{{ title }}</div>
       <div class="select-header-space"></div>
@@ -28,7 +28,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { RectLeft } from '@nutui/icons-vue'
+import { ChevronLeftIcon } from 'tdesign-icons-vue-next'
 import { setPendingSelection, clearPendingSelection, ORDER_ADD_FORM_SNAPSHOT_KEY } from '../../utils/selection-holder'
 import { fetchSelectOptions, SELECT_TYPE_TITLE_MAP } from '../../api/order'
 import type { OptionItem } from '../../api/order'
@@ -76,7 +76,7 @@ const goBack = () => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--nut-bg-color-page, #f5f6f7);
+  background: var(--td-bg-color-page, #f5f6f7);
 }
 
 .select-header {
@@ -86,7 +86,7 @@ const goBack = () => {
   padding: 0 12px;
   flex-shrink: 0;
   color: #fff;
-  background: var(--nut-primary-color, #165dff);
+  background: var(--td-brand-color, #165dff);
 
   .select-header-icon {
     font-size: 18px;
@@ -121,26 +121,26 @@ const goBack = () => {
 
   .select-option-name {
     font-size: 15px;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
   }
 
   .select-option-code {
     font-size: 12px;
-    color: var(--nut-help-color, #999);
+    color: var(--td-text-color-placeholder, #999);
   }
 }
 
 .select-tip {
   text-align: center;
   font-size: 13px;
-  color: var(--nut-help-color, #999);
+  color: var(--td-text-color-placeholder, #999);
   padding: 16px 0;
 }
 
 .select-abandon {
   text-align: center;
   font-size: 13px;
-  color: var(--nut-danger-color, #fa2c19);
+  color: var(--td-error-color, #fa2c19);
   padding: 12px 0;
 }
 </style>

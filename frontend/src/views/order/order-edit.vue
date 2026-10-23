@@ -2,7 +2,7 @@
   <div class="order-page">
     <div class="order-header">
       <div class="order-header-icon" @click="goBack">
-        <RectLeft></RectLeft>
+        <ChevronLeftIcon></ChevronLeftIcon>
       </div>
       <div class="order-header-title">编辑订单</div>
       <div class="order-header-space"></div>
@@ -24,13 +24,13 @@
 
       <div class="order-switch-row">
         <div class="order-switch-label">保存后刷新列表</div>
-        <nut-switch v-model="isRefreshOnBack"></nut-switch>
+        <t-switch v-model="isRefreshOnBack" />
       </div>
       <div class="order-tip">
         默认关闭：返回列表保持进入前的位置；开启后保存返回时列表重新请求
       </div>
 
-      <nut-button block type="primary" :loading="isSaving" @click="handleSave">保存并返回</nut-button>
+      <t-button block theme="primary" :loading="isSaving" @click="handleSave">保存并返回</t-button>
     </div>
   </div>
 </template>
@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { RectLeft } from '@nutui/icons-vue'
+import { ChevronLeftIcon } from 'tdesign-icons-vue-next'
 import { backToList } from '../../utils/list-keep-alive'
 import { fetchOrderDetail, updateOrder } from '../../api/order'
 import type { OrderItem } from '../../api/order'
@@ -104,7 +104,7 @@ const goBack = () => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--nut-bg-color-page, #f5f6f7);
+  background: var(--td-bg-color-page, #f5f6f7);
 }
 
 .order-header {
@@ -114,7 +114,7 @@ const goBack = () => {
   padding: 0 12px;
   flex-shrink: 0;
   color: #fff;
-  background: var(--nut-primary-color, #165dff);
+  background: var(--td-brand-color, #165dff);
 
   .order-header-icon {
     font-size: 18px;
@@ -146,13 +146,13 @@ const goBack = () => {
 
   .order-field-label {
     font-size: 13px;
-    color: var(--nut-title-color2, #666);
+    color: var(--td-text-color-primary2, #666);
     margin-bottom: 6px;
   }
 
   .order-field-value {
     font-size: 14px;
-    color: var(--nut-help-color, #999);
+    color: var(--td-text-color-placeholder, #999);
   }
 
   .order-field-input {
@@ -161,7 +161,7 @@ const goBack = () => {
     border: none;
     outline: none;
     font-size: 15px;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
   }
 }
 
@@ -176,13 +176,13 @@ const goBack = () => {
 
   .order-switch-label {
     font-size: 14px;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
   }
 }
 
 .order-tip {
   font-size: 12px;
-  color: var(--nut-help-color, #999);
+  color: var(--td-text-color-placeholder, #999);
   margin-bottom: 16px;
 }
 </style>

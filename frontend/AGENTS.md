@@ -6,7 +6,8 @@
 
 移动端列表缓存演示项目（vue3 + vue-router + vite）。核心是自研路由级长期缓存组件
 `PageCache`（对标 vue-page-stack / 官方 KeepAlive，但按路由 key 缓存、离屏存 DOM、
-不拦截路由）。UI 库 NutUI 4。数据来源为 `../backend` 的 NestJS 12 + SQLite
+不拦截路由）。UI 库 TDesign Mobile Vue（tdesign-mobile-vue 全量注册，
+图标用 tdesign-icons-vue-next）。数据来源为 `../backend` 的 NestJS 12 + SQLite
 真实接口（不再使用 JSON mock）。
 
 ## 常用命令
@@ -108,8 +109,8 @@ tests/
 - `findPageCacheInstance(root)` 可拿到组件实例读取 dev 期 `__v_cache` 断言缓存态。
 
 **E2E 测试**（Playwright，已踩过的坑）：
-1. NutUI 组件渲染为 `<view>` 自定义标签而非 `<button>`：`getByRole('button')`
-   匹配不到，用 `page.locator('.nut-button', { hasText: '...' })`。
+1. TDesign 按钮渲染为真实 `<button class="t-button">`，用
+   `page.locator('.t-button', { hasText: '...' })` 定位；开关为 `.t-switch`。
 2. Playwright 点击前会把目标自动滚动进可视区：验证"滚动位置恢复"类场景时，
    必须点击滚动后仍可见的卡片（`visibleCard(page)` 即 nth(7)），点首张卡片会把
    容器滚回顶部污染断言。
@@ -117,7 +118,7 @@ tests/
    循环导航用页头返回按钮（router.back），并在 `page.goto` 断言前保持 SPA 内跳转。
 4. Transition `mode="out-in"` 在 happy-dom 下离场永远不完成（官方 KeepAlive
    同样卡住，环境限制），单测只覆盖 default 模式，out-in 需真实浏览器验证。
-5. **真实点击 `nut-switch` 后紧接着点击按钮，按钮 click 偶发不触发**（无 JS
+5. **真实点击 switch 后紧接着点击按钮，按钮 click 偶发不触发**（无 JS
    报错、无 console 输出，页面停在原地；元素合成 click 无此问题）。两次点击间
    加 `waitForTimeout(300)` 规避，勿删。
 

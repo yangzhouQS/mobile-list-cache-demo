@@ -13,8 +13,8 @@
     "typecheck": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@nutui/icons-vue": "^0.1.1",
-    "@nutui/nutui": "^4.3.13",
+    "tdesign-icons-vue-next": "^0.4.11",
+    "tdesign-mobile-vue": "^1.16.2",
     "@vitejs/plugin-vue-jsx": "^5.1.6",
     "vue": "^3.4.31",
     "vue-page-stack": "^3.1.3",

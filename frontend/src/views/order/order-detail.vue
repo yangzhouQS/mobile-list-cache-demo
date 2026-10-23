@@ -2,7 +2,7 @@
   <div class="order-page">
     <div class="order-header">
       <div class="order-header-icon" @click="goBack">
-        <RectLeft></RectLeft>
+        <ChevronLeftIcon></ChevronLeftIcon>
       </div>
       <div class="order-header-title">订单详情</div>
       <div class="order-header-space"></div>
@@ -32,10 +32,10 @@
           <div class="order-info-value">{{ orderInfo.createDate }}</div>
         </div>
         <div class="order-tip">返回列表后保持进入前的位置，不重新请求</div>
-        <nut-button block type="primary" @click="goBack">back 返回列表</nut-button>
+        <t-button block theme="primary" @click="goBack">back 返回列表</t-button>
         <div class="order-nav-row">
-          <nut-button size="small" @click="goBackByPush">push 到列表</nut-button>
-          <nut-button size="small" @click="goBackByReplace">replace 到列表</nut-button>
+          <t-button size="small" @click="goBackByPush">push 到列表</t-button>
+          <t-button size="small" @click="goBackByReplace">replace 到列表</t-button>
         </div>
       </template>
     </div>
@@ -45,7 +45,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { RectLeft } from '@nutui/icons-vue'
+import { ChevronLeftIcon } from 'tdesign-icons-vue-next'
 import { fetchOrderDetail } from '../../api/order'
 import type { OrderItem } from '../../api/order'
 
@@ -93,7 +93,7 @@ const goBackByReplace = () => {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--nut-bg-color-page, #f5f6f7);
+  background: var(--td-bg-color-page, #f5f6f7);
 }
 
 .order-header {
@@ -103,7 +103,7 @@ const goBackByReplace = () => {
   padding: 0 12px;
   flex-shrink: 0;
   color: #fff;
-  background: var(--nut-primary-color, #165dff);
+  background: var(--td-brand-color, #165dff);
 
   .order-header-icon {
     font-size: 18px;
@@ -137,21 +137,21 @@ const goBackByReplace = () => {
   .order-info-label {
     width: 90px;
     font-size: 14px;
-    color: var(--nut-title-color2, #666);
+    color: var(--td-text-color-primary2, #666);
     flex-shrink: 0;
   }
 
   .order-info-value {
     flex: 1;
     font-size: 14px;
-    color: var(--nut-title-color, #1a1a1a);
+    color: var(--td-text-color-primary, #1a1a1a);
     text-align: right;
   }
 }
 
 .order-tip {
   font-size: 12px;
-  color: var(--nut-help-color, #999);
+  color: var(--td-text-color-placeholder, #999);
   text-align: center;
   margin: 12px 0;
 }
