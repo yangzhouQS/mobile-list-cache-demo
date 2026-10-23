@@ -11,39 +11,48 @@
       </div>
     </div>
 
+    <t-search
+      v-model="keyword"
+      class="order-search"
+      placeholder="搜索材料名称 / 单据编号"
+      @change="handleKeywordChange"
+    />
+
     <div class="order-stats">
       <span>列表请求：{{ requestStats.listCount }} 次</span>
       <span>当前滚动：{{ currentScrollTop }} px</span>
       <span>已加载：{{ orderList.length }} / {{ total }} 条</span>
     </div>
 
-    <div ref="scrollRef" class="order-scroll" @scroll.passive="handleScroll">
-      <div
-        v-for="item in orderList"
-        :key="item.id"
-        class="order-card"
-        @click="goDetail(item.id)"
-      >
-        <div class="order-card-row">
-          <div class="order-card-code">{{ item.orderCode }}</div>
-          <div :class="['order-card-status', `order-card-status-${item.status}`]">{{ item.status }}</div>
-        </div>
-        <div class="order-card-row">
-          <div class="order-card-name">{{ item.materialName }}</div>
-          <div class="order-card-num">{{ item.num }} {{ item.unit }}</div>
-        </div>
-        <div class="order-card-row">
-          <div class="order-card-date">{{ item.createDate }}</div>
-          <div class="order-card-btn" @click.stop="goEdit(item.id)">
-            <EditIcon></EditIcon>
-            <span>编辑</span>
+    <t-pull-down-refresh class="order-pull" :loading="isRefreshing" @refresh="handlePullRefresh">
+      <div ref="scrollRef" class="order-scroll" @scroll.passive="handleScroll">
+        <div
+          v-for="item in orderList"
+          :key="item.id"
+          class="order-card"
+          @click="goDetail(item.id)"
+        >
+          <div class="order-card-row">
+            <div class="order-card-code">{{ item.orderCode }}</div>
+            <div :class="['order-card-status', `order-card-status-${item.status}`]">{{ item.status }}</div>
+          </div>
+          <div class="order-card-row">
+            <div class="order-card-name">{{ item.materialName }}</div>
+            <div class="order-card-num">{{ item.num }} {{ item.unit }}</div>
+          </div>
+          <div class="order-card-row">
+            <div class="order-card-date">{{ item.createDate }}</div>
+            <div class="order-card-btn" @click.stop="goEdit(item.id)">
+              <EditIcon></EditIcon>
+              <span>编辑</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div v-if="isLoading" class="order-tip">加载中...</div>
-      <div v-else-if="orderList.length >= total" class="order-tip">没有更多了</div>
-    </div>
+        <div v-if="isLoading" class="order-tip">加载中...</div>
+        <div v-else-if="orderList.length >= total" class="order-tip">没有更多了</div>
+      </div>
+    </t-pull-down-refresh>
   </div>
 </template>
 
@@ -68,12 +77,16 @@ const total = ref(0)
 const pageNum = ref(1)
 const isLoading = ref(false)
 const currentScrollTop = ref(0)
+/** 搜索关键词：材料名称/单据编号模糊过滤（后端分页过滤） */
+const keyword = ref('')
+const isRefreshing = ref(false)
+let searchTimer: ReturnType<typeof setTimeout> | undefined
 
-/** 重置分页并重新请求（首次进入、以及"新增返回需要刷新"时触发） */
+/** 重置分页并重新请求（首次进入、搜索、下拉刷新、"新增返回需要刷新"时触发） */
 const fetchList = async () => {
   isLoading.value = true
   try {
-    const { list, total: sum } = await fetchOrderPage(1)
+    const { list, total: sum } = await fetchOrderPage(1, 15, keyword.value)
     pageNum.value = 1
     orderList.value = list
     total.value = sum
@@ -88,7 +101,7 @@ const loadMore = async () => {
   }
   isLoading.value = true
   try {
-    const { list } = await fetchOrderPage(pageNum.value + 1)
+    const { list } = await fetchOrderPage(pageNum.value + 1, 15, keyword.value)
     pageNum.value += 1
     orderList.value = orderList.value.concat(list)
   } finally {
@@ -99,6 +112,26 @@ const loadMore = async () => {
 const handleScroll = () => {
   currentScrollTop.value = Math.round(scrollRef.value?.scrollTop ?? 0)
   maybeLoadMore()
+}
+
+/** 搜索输入：防抖 300ms 后重查第一页（清空触发 change('') 同样走这里恢复全量） */
+const handleKeywordChange = (value: string) => {
+  keyword.value = value
+  if (searchTimer) {
+    clearTimeout(searchTimer)
+  }
+  searchTimer = setTimeout(() => {
+    void fetchList()
+  }, 300)
+}
+
+/** 下拉刷新：按当前关键词重拉第一页，完成后收起刷新头 */
+const handlePullRefresh = async () => {
+  try {
+    await fetchList()
+  } finally {
+    isRefreshing.value = false
+  }
 }
 
 /** 触底自动加载：距底部不足 60px 时追加下一页（替代手动"加载更多"按钮） */
@@ -202,6 +235,18 @@ const goEdit = (id: number) => {
   color: var(--td-text-color-placeholder, #999);
   background: #fff;
   border-bottom: 1px solid #eee;
+}
+
+/** 下拉刷新容器：占满剩余空间；组件根 overflow:hidden、track 高 100% 且非弹性
+ * 容器，必须把 track 撑成 flex 列布局，内部 .order-scroll 才能恢复 flex:1 滚动 */
+.order-pull {
+  flex: 1;
+  min-height: 0;
+
+  :deep(.t-pull-down-refresh__track) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .order-scroll {

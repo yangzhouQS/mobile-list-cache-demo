@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { Repository } from 'typeorm'
+import { Like, Repository } from 'typeorm'
 import { formatCompactDate, formatDateTime } from '../../common/date-format'
 import { CreateOrderDto } from './dto/create-order.dto'
 import { UpdateOrderDto } from './dto/update-order.dto'
@@ -13,9 +13,20 @@ export class OrdersService {
     private readonly orderRepo: Repository<Order>
   ) {}
 
-  /** 分页查询：按 id 升序（与原 mock 的稳定顺序一致，加载更多顺序不跳变） */
-  async findPage(pageNum: number, pageSize: number): Promise<{ list: Order[]; total: number }> {
+  /**
+   * 分页查询：按 id 升序（与原 mock 的稳定顺序一致，加载更多顺序不跳变）。
+   * keyword 非空时按"材料名称 OR 单据编号"模糊过滤（where 数组即 OR 语义）
+   */
+  async findPage(
+    pageNum: number,
+    pageSize: number,
+    keyword?: string
+  ): Promise<{ list: Order[]; total: number }> {
+    const trimmed = keyword?.trim()
     const [list, total] = await this.orderRepo.findAndCount({
+      where: trimmed
+        ? [{ materialName: Like(`%${trimmed}%`) }, { orderCode: Like(`%${trimmed}%`) }]
+        : undefined,
       skip: (pageNum - 1) * pageSize,
       take: pageSize,
       order: { id: 'ASC' }

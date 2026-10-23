@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
-import { Repository } from 'typeorm'
+import { Like, Repository } from 'typeorm'
 import { formatDateTime } from '../../common/date-format'
 import { CreateStockDto } from './dto/create-stock.dto'
 import { UpdateStockDto } from './dto/update-stock.dto'
@@ -13,9 +13,20 @@ export class StocksService {
     private readonly stockRepo: Repository<Stock>
   ) {}
 
-  /** 分页查询：按 id 升序（与原 mock 的稳定顺序一致） */
-  async findPage(pageNum: number, pageSize: number): Promise<{ list: Stock[]; total: number }> {
+  /**
+   * 分页查询：按 id 升序（与原 mock 的稳定顺序一致）。
+   * keyword 非空时按"材料名称 OR 库存编号"模糊过滤（where 数组即 OR 语义）
+   */
+  async findPage(
+    pageNum: number,
+    pageSize: number,
+    keyword?: string
+  ): Promise<{ list: Stock[]; total: number }> {
+    const trimmed = keyword?.trim()
     const [list, total] = await this.stockRepo.findAndCount({
+      where: trimmed
+        ? [{ materialName: Like(`%${trimmed}%`) }, { stockCode: Like(`%${trimmed}%`) }]
+        : undefined,
       skip: (pageNum - 1) * pageSize,
       take: pageSize,
       order: { id: 'ASC' }

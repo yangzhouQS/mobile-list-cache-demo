@@ -19,15 +19,16 @@ import { OrdersService } from './orders.service'
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  /** 分页查询：GET /api/orders?pageNum=1&pageSize=15 */
+  /** 分页查询：GET /api/orders?pageNum=1&pageSize=15&keyword=河沙 */
   @Get()
   findPage(
     @Query('pageNum') pageNum = '1',
-    @Query('pageSize') pageSize = '15'
+    @Query('pageSize') pageSize = '15',
+    @Query('keyword') keyword?: string
   ): Promise<{ list: Order[]; total: number }> {
     const page = Math.max(1, Number(pageNum) || 1)
     const size = Math.min(100, Math.max(1, Number(pageSize) || 15))
-    return this.ordersService.findPage(page, size)
+    return this.ordersService.findPage(page, size, keyword)
   }
 
   @Get(':id')

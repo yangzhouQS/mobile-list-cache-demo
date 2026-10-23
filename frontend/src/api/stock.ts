@@ -33,10 +33,18 @@ export const stockRequestStats = reactive({
   listCount: 0
 })
 
-/** 分页查询库存列表 */
-export const fetchStockPage = async (pageNum: number, pageSize = 15): Promise<PageResult<StockItem>> => {
+/** 分页查询库存列表（keyword 按材料名称/库存编号模糊过滤，后端实现） */
+export const fetchStockPage = async (
+  pageNum: number,
+  pageSize = 15,
+  keyword = ''
+): Promise<PageResult<StockItem>> => {
   stockRequestStats.listCount += 1
-  return httpGet<PageResult<StockItem>>(`/stocks?pageNum=${pageNum}&pageSize=${pageSize}`)
+  const query = new URLSearchParams({ pageNum: String(pageNum), pageSize: String(pageSize) })
+  if (keyword.trim()) {
+    query.set('keyword', keyword.trim())
+  }
+  return httpGet<PageResult<StockItem>>(`/stocks?${query.toString()}`)
 }
 
 /** 查询单条库存 */

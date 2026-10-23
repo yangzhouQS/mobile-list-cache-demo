@@ -55,10 +55,18 @@ export const SELECT_TYPE_TITLE_MAP: Record<string, string> = {
   staff: '选择工号'
 }
 
-/** 分页查询订单列表 */
-export const fetchOrderPage = async (pageNum: number, pageSize = 15): Promise<PageResult<OrderItem>> => {
+/** 分页查询订单列表（keyword 按材料名称/单据编号模糊过滤，后端实现） */
+export const fetchOrderPage = async (
+  pageNum: number,
+  pageSize = 15,
+  keyword = ''
+): Promise<PageResult<OrderItem>> => {
   requestStats.listCount += 1
-  return httpGet<PageResult<OrderItem>>(`/orders?pageNum=${pageNum}&pageSize=${pageSize}`)
+  const query = new URLSearchParams({ pageNum: String(pageNum), pageSize: String(pageSize) })
+  if (keyword.trim()) {
+    query.set('keyword', keyword.trim())
+  }
+  return httpGet<PageResult<OrderItem>>(`/orders?${query.toString()}`)
 }
 
 /** 查询单条订单 */

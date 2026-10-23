@@ -197,6 +197,69 @@ const fieldSelection = (page: Page, label: string) =>
     .locator('.order-field-value-active')
     .textContent()
 
+test('order list keyword search filters by material name and code', async ({ page }) => {
+  await gotoList(page)
+  const searchInput = page.locator('.order-search input')
+
+  // 编码过滤：取首卡编码搜索，唯一命中
+  const firstCode = (await page.locator('.order-card-code').first().textContent())!.trim()
+  await searchInput.fill(firstCode)
+  await expect(page.locator('.order-card')).toHaveCount(1)
+  await expect(page.locator('.order-card-code').first()).toHaveText(firstCode)
+
+  // 材料名过滤：种子里"河沙"约 13 条（不足一页，无"加载更多"）
+  await searchInput.fill('河沙')
+  await expect(page.locator('.order-card').first()).toContainText('河沙')
+  await expect
+    .poll(async () => page.locator('.order-card').count(), { timeout: 5000 })
+    .toBeLessThanOrEqual(15)
+  const cards = await page.locator('.order-card').count()
+  for (let i = 0; i < Math.min(cards, 5); i++) {
+    await expect(page.locator('.order-card').nth(i)).toContainText('河沙')
+  }
+
+  // 清空恢复全量首屏
+  await searchInput.fill('')
+  await expect(page.locator('.order-card')).toHaveCount(15)
+})
+
+test('order list pull-down refresh re-requests first page', async ({ page }) => {
+  await gotoList(page)
+  const countBefore = await listRequestCount(page)
+
+  // 合成 touch 手势模拟下拉（列表须处于顶部）。
+  // 走 CDP 真实触摸输入管线：TDesign 监听绑定在内部 __track 元素，且经
+  // getScrollParent 检查滚动父级，合成 TouchEvent 在无 touch 环境下不可靠
+  const track = page.locator('.order-pull .t-pull-down-refresh__track')
+  const box = (await track.boundingBox())!
+  const x = box.x + box.width / 2
+  const startY = box.y + 40
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x, y: startY }]
+  })
+  for (const y of [startY + 40, startY + 90, startY + 140]) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x, y }]
+    })
+  }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+
+  await expect
+    .poll(async () => listRequestCount(page), { timeout: 5000 })
+    .toBe(countBefore + 1)
+})
+
+test('stock list keyword search filters by code', async ({ page }) => {
+  await gotoStockList(page)
+  const firstCode = (await page.locator('.stock-card-code').first().textContent())!.trim()
+  await page.locator('.stock-search input').fill(firstCode)
+  await expect(page.locator('.stock-card')).toHaveCount(1)
+  await expect(page.locator('.stock-card-code').first()).toHaveText(firstCode)
+})
+
 test('rapid navigation does not deadlock and cache still works', async ({ page }) => {  const pageErrors: string[] = []
   page.on('pageerror', (err) => pageErrors.push(String(err)))
 

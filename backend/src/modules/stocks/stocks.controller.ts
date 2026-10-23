@@ -19,15 +19,16 @@ import { StocksService } from './stocks.service'
 export class StocksController {
   constructor(private readonly stocksService: StocksService) {}
 
-  /** 分页查询：GET /api/stocks?pageNum=1&pageSize=15 */
+  /** 分页查询：GET /api/stocks?pageNum=1&pageSize=15&keyword=螺纹钢 */
   @Get()
   findPage(
     @Query('pageNum') pageNum = '1',
-    @Query('pageSize') pageSize = '15'
+    @Query('pageSize') pageSize = '15',
+    @Query('keyword') keyword?: string
   ): Promise<{ list: Stock[]; total: number }> {
     const page = Math.max(1, Number(pageNum) || 1)
     const size = Math.min(100, Math.max(1, Number(pageSize) || 15))
-    return this.stocksService.findPage(page, size)
+    return this.stocksService.findPage(page, size, keyword)
   }
 
   @Get(':id')

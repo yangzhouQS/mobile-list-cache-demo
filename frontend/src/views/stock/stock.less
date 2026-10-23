@@ -62,6 +62,18 @@
   border-bottom: 1px solid #eee;
 }
 
+/** 下拉刷新容器：占满剩余空间；组件根 overflow:hidden、track 高 100% 且非弹性
+ * 容器，必须把 track 撑成 flex 列布局，内部 .stock-scroll 才能恢复 flex:1 滚动 */
+.stock-pull {
+  flex: 1;
+  min-height: 0;
+
+  .t-pull-down-refresh__track {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
 .stock-scroll {
   flex: 1;
   overflow-y: auto;
