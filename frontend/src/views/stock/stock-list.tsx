@@ -1,5 +1,6 @@
 import { defineComponent, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { EditIcon } from 'tdesign-icons-vue-next'
 import { useListKeepAlive } from '../../utils/list-keep-alive'
 import { fetchStockPage, stockRequestStats } from '../../api/stock'
 import type { StockItem } from '../../api/stock'
@@ -122,7 +123,8 @@ export default defineComponent({
                     goEdit(item.id)
                   }}
                 >
-                  编辑
+                  <EditIcon />
+                  <span>编辑</span>
                 </div>
               </div>
             </div>

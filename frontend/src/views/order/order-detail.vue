@@ -137,7 +137,7 @@ const goBackByReplace = () => {
   .order-info-label {
     width: 90px;
     font-size: 14px;
-    color: var(--td-text-color-primary2, #666);
+    color: var(--td-text-color-secondary, #666);
     flex-shrink: 0;
   }
 

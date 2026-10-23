@@ -5,7 +5,10 @@
         <ChevronLeftIcon></ChevronLeftIcon>
       </div>
       <div class="order-header-title">订单列表（缓存演示）</div>
-      <div class="order-header-action" @click="goAdd">新增</div>
+      <div class="order-header-action" @click="goAdd">
+        <AddIcon></AddIcon>
+        <span>新增</span>
+      </div>
     </div>
 
     <div class="order-stats">
@@ -31,7 +34,10 @@
         </div>
         <div class="order-card-row">
           <div class="order-card-date">{{ item.createDate }}</div>
-          <div class="order-card-btn" @click.stop="goEdit(item.id)">编辑</div>
+          <div class="order-card-btn" @click.stop="goEdit(item.id)">
+            <EditIcon></EditIcon>
+            <span>编辑</span>
+          </div>
         </div>
       </div>
 
@@ -44,7 +50,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChevronLeftIcon } from 'tdesign-icons-vue-next'
+import { ChevronLeftIcon, AddIcon, EditIcon } from 'tdesign-icons-vue-next'
 import { useListKeepAlive } from '../../utils/list-keep-alive'
 import { fetchOrderPage, requestStats } from '../../api/order'
 import type { OrderItem } from '../../api/order'
@@ -177,6 +183,9 @@ const goEdit = (id: number) => {
   }
 
   .order-header-action {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     font-size: 14px;
     padding: 4px 10px;
     border: 1px solid rgba(255, 255, 255, 0.7);
@@ -243,7 +252,7 @@ const goEdit = (id: number) => {
 
   .order-card-name {
     font-size: 14px;
-    color: var(--td-text-color-primary2, #666);
+    color: var(--td-text-color-secondary, #666);
   }
 
   .order-card-num {
@@ -257,6 +266,9 @@ const goEdit = (id: number) => {
   }
 
   .order-card-btn {
+    display: flex;
+    align-items: center;
+    gap: 2px;
     font-size: 12px;
     color: var(--td-brand-color, #165dff);
     padding: 2px 10px;

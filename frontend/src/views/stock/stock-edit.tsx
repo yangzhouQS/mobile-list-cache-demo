@@ -1,6 +1,7 @@
 import { defineComponent, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { backToList } from '../../utils/list-keep-alive'
+import { SaveIcon } from 'tdesign-icons-vue-next'
 import { fetchStockDetail, updateStock } from '../../api/stock'
 import type { StockItem } from '../../api/stock'
 
@@ -77,7 +78,10 @@ export default defineComponent({
           </div>
 
           <t-button block theme="primary" loading={isSaving.value} onClick={handleSave}>
-            保存并返回
+            {{
+              icon: () => <SaveIcon />,
+              default: () => '保存并返回'
+            }}
           </t-button>
           <t-button block onClick={goBack} style={{ 'margin-top': '12px' }}>
             取消返回（保持位置）

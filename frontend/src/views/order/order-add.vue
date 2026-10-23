@@ -9,13 +9,15 @@
     </div>
 
     <div class="order-body">
-      <div class="order-field" @click="goSelect('material')">
+      <div class="order-field">
         <div class="order-field-label">材料名称</div>
-        <div class="order-field-select">
-          <span :class="formData.material ? 'order-field-value-active' : 'order-field-value'">
-            {{ formData.material ? formData.material.name : '去选择' }}
-          </span>
-          <ChevronRightIcon></ChevronRightIcon>
+        <div class="order-field-input-row">
+          <input
+            v-model="formData.materialText"
+            class="order-field-input"
+            placeholder="输入材料，或点右侧选择"
+          />
+          <span class="order-field-action" @click="goSelect('material')">选择</span>
         </div>
       </div>
 
@@ -50,7 +52,10 @@
         保存返回：列表跳过缓存全新渲染（PageCache 硬刷新）
       </div>
 
-      <t-button block theme="primary" :loading="isSaving" @click="handleSave">保存并返回</t-button>
+      <t-button block theme="primary" :loading="isSaving" @click="handleSave">
+        <template #icon><SaveIcon /></template>
+        保存并返回
+      </t-button>
     </div>
   </div>
 </template>
@@ -58,7 +63,7 @@
 <script setup lang="ts">
 import { onActivated, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ChevronLeftIcon, ChevronRightIcon } from 'tdesign-icons-vue-next'
+import { ChevronLeftIcon, ChevronRightIcon, SaveIcon } from 'tdesign-icons-vue-next'
 import { backToList } from '../../utils/list-keep-alive'
 import {
   clearPendingSelection,
@@ -76,14 +81,15 @@ const router = useRouter()
 const isSaving = ref(false)
 
 const formData = reactive({
-  material: null as OptionItem | null,
+  /** 材料名称：支持手动输入；从选择页选择后回填为选项名 */
+  materialText: '',
   supplier: null as OptionItem | null,
   staff: null as OptionItem | null,
   num: ''
 })
 
 interface AddFormSnapshot {
-  material: OptionItem | null
+  materialText: string
   supplier: OptionItem | null
   staff: OptionItem | null
   num: string
@@ -97,14 +103,14 @@ interface AddFormSnapshot {
 const consumeSelections = () => {
   const snapshot = takePendingSelection<AddFormSnapshot>(ORDER_ADD_FORM_SNAPSHOT_KEY)
   if (snapshot) {
-    formData.material = snapshot.material
+    formData.materialText = snapshot.materialText
     formData.supplier = snapshot.supplier
     formData.staff = snapshot.staff
     formData.num = snapshot.num
   }
   const material = takePendingSelection<OptionItem>('material')
   if (material) {
-    formData.material = material
+    formData.materialText = material.name
   }
   const supplier = takePendingSelection<OptionItem>('supplier')
   if (supplier) {
@@ -130,13 +136,14 @@ const goSelect = (type: string) => {
 }
 
 const handleSave = async () => {
-  if (!formData.material) {
+  const materialName = formData.materialText.trim()
+  if (!materialName) {
     return
   }
   isSaving.value = true
   try {
     await createOrder({
-      materialName: formData.material.name,
+      materialName,
       num: Number(formData.num) || 0,
       supplierName: formData.supplier?.name,
       staffCode: formData.staff?.code,
@@ -201,17 +208,34 @@ const goBack = () => {
 
   .order-field-label {
     font-size: 13px;
-    color: var(--td-text-color-primary2, #666);
+    color: var(--td-text-color-secondary, #666);
     margin-bottom: 6px;
   }
 
   .order-field-input {
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     height: 30px;
     border: none;
     outline: none;
     font-size: 15px;
     color: var(--td-text-color-primary, #1a1a1a);
+  }
+
+  /** 材料字段：输入框 + 选择入口同行（选择后回填为选项名，也可直接手输） */
+  .order-field-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .order-field-action {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--td-brand-color, #165dff);
+    padding: 2px 10px;
+    border: 1px solid var(--td-brand-color, #165dff);
+    border-radius: 12px;
   }
 
   .order-field-select {

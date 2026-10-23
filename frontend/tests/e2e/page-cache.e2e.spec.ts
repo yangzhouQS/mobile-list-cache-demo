@@ -121,10 +121,10 @@ test('saving a new order hard-refreshes the list (fresh render, back to top)', a
   const countBefore = await listRequestCount(page)
   const cardsBefore = await page.locator('.order-card').count()
 
-  // 新增 -> 必填材料 -> 保存并返回
+  // 新增 -> 点材料字段的"选择"入口 -> 选材料 -> 保存并返回
   await page.getByText('新增').click()
   await expect(page.getByText('新增订单')).toBeVisible()
-  await page.locator('.order-field', { hasText: '材料名称' }).click()
+  await page.locator('.order-field', { hasText: '材料名称' }).locator('.order-field-action').click()
   await expect(page.getByText('选择材料')).toBeVisible()
   await page.locator('.select-option').first().click()
   await expect(page.getByText('新增订单')).toBeVisible()
@@ -144,12 +144,12 @@ test('add page keeps selections across multiple select round-trips', async ({ pa
   await page.getByText('新增').click()
   await expect(page.getByText('新增订单')).toBeVisible()
 
-  // 第一轮：选材料 -> 返回，材料回填
-  await page.locator('.order-field', { hasText: '材料名称' }).click()
+  // 第一轮：选材料 -> 返回，材料回填到输入框
+  await page.locator('.order-field', { hasText: '材料名称' }).locator('.order-field-action').click()
   await expect(page.getByText('选择材料')).toBeVisible()
   await page.locator('.select-option').first().click()
   await expect(page.getByText('新增订单')).toBeVisible()
-  const material = await fieldSelection(page, '材料名称')
+  const material = await materialInput(page).inputValue()
   expect(material).toBeTruthy()
 
   // 第二轮：选供应商 -> 返回，供应商回填且第一轮材料不丢
@@ -159,9 +159,36 @@ test('add page keeps selections across multiple select round-trips', async ({ pa
   await expect(page.getByText('选择供应商')).toBeVisible()
   await page.locator('.select-option').first().click()
   await expect(page.getByText('新增订单')).toBeVisible()
-  expect(await fieldSelection(page, '材料名称')).toBe(material)
+  expect(await materialInput(page).inputValue()).toBe(material)
   expect(await fieldSelection(page, '供应商')).toBeTruthy()
 })
+
+test('add page supports manual material input (save + hard refresh)', async ({ page }) => {
+  await gotoList(page)
+  const scrollEl = page.locator('.order-scroll')
+  await scrollEl.evaluate((el) => {
+    el.scrollTop = 400
+  })
+  await expect
+    .poll(async () => scrollEl.evaluate((el) => Math.round(el.scrollTop)))
+    .toBeGreaterThan(300)
+  const countBefore = await listRequestCount(page)
+
+  // 手动输入材料名称（不经过选择页）-> 保存 -> 硬刷新回顶
+  await page.getByText('新增').click()
+  await expect(page.getByText('新增订单')).toBeVisible()
+  await materialInput(page).fill('自定义材料-手工输入')
+  await page.locator('.t-button', { hasText: '保存并返回' }).click()
+  await expect(page.locator('.order-card').first()).toBeVisible()
+  expect(await listRequestCount(page)).toBe(countBefore + 1)
+  await expect
+    .poll(async () => scrollEl.evaluate((el) => Math.round(el.scrollTop)))
+    .toBeLessThan(10)
+})
+
+/** 新增页材料输入框（手输 / 选择回填共用） */
+const materialInput = (page: Page) =>
+  page.locator('.order-field', { hasText: '材料名称' }).locator('.order-field-input')
 
 /** 读取新增页某字段当前选中的回填值（未选中时元素不存在会超时） */
 const fieldSelection = (page: Page, label: string) =>

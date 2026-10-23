@@ -30,7 +30,10 @@
         默认关闭：返回列表保持进入前的位置；开启后保存返回时列表重新请求
       </div>
 
-      <t-button block theme="primary" :loading="isSaving" @click="handleSave">保存并返回</t-button>
+      <t-button block theme="primary" :loading="isSaving" @click="handleSave">
+        <template #icon><SaveIcon /></template>
+        保存并返回
+      </t-button>
     </div>
   </div>
 </template>
@@ -38,7 +41,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ChevronLeftIcon } from 'tdesign-icons-vue-next'
+import { ChevronLeftIcon, SaveIcon } from 'tdesign-icons-vue-next'
 import { backToList } from '../../utils/list-keep-alive'
 import { fetchOrderDetail, updateOrder } from '../../api/order'
 import type { OrderItem } from '../../api/order'
@@ -146,7 +149,7 @@ const goBack = () => {
 
   .order-field-label {
     font-size: 13px;
-    color: var(--td-text-color-primary2, #666);
+    color: var(--td-text-color-secondary, #666);
     margin-bottom: 6px;
   }
 
