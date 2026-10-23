@@ -24,7 +24,9 @@
       <span>已加载：{{ orderList.length }} / {{ total }} 条</span>
     </div>
 
-    <t-pull-down-refresh class="order-pull" :loading="isRefreshing" @refresh="handlePullRefresh">
+    <!-- v-model 受控 loading：数据返回后置 false 立即收起；
+         组件无 loading prop，误传会变成透传 attr，只能靠 3s 超时兜底收起 -->
+    <t-pull-down-refresh v-model="isRefreshing" class="order-pull" @refresh="handlePullRefresh">
       <div ref="scrollRef" class="order-scroll" @scroll.passive="handleScroll">
         <div
           v-for="item in orderList"

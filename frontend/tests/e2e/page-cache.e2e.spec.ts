@@ -246,10 +246,21 @@ test('order list pull-down refresh re-requests first page', async ({ page }) => 
     })
   }
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  const gestureDoneAt = Date.now()
 
   await expect
     .poll(async () => listRequestCount(page), { timeout: 5000 })
     .toBe(countBefore + 1)
+
+  // loading 必须在数据返回后立即收起（v-model 受控），而非 3s 超时兜底：
+  // 刷新头随 track transform 归零收起（__loading 元素常驻 DOM，不能判 hidden）
+  await expect
+    .poll(
+      async () => track.evaluate((el) => getComputedStyle(el).transform),
+      { timeout: 3000 }
+    )
+    .toBe('matrix(1, 0, 0, 1, 0, 0)')
+  expect(Date.now() - gestureDoneAt).toBeLessThan(2500)
 })
 
 test('stock list keyword search filters by code', async ({ page }) => {
