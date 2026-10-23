@@ -14,7 +14,8 @@ export class OrdersService {
   ) {}
 
   /**
-   * 分页查询：按 id 升序（与原 mock 的稳定顺序一致，加载更多顺序不跳变）。
+   * 分页查询：按创建时间倒序（新的在前；createDate 为 'YYYY-MM-DD HH:mm:ss'
+   * 格式化串，字典序即时间序，id 倒序兜底保证同秒记录顺序稳定）。
    * keyword 非空时按"材料名称 OR 单据编号"模糊过滤（where 数组即 OR 语义）
    */
   async findPage(
@@ -29,7 +30,7 @@ export class OrdersService {
         : undefined,
       skip: (pageNum - 1) * pageSize,
       take: pageSize,
-      order: { id: 'ASC' }
+      order: { createDate: 'DESC', id: 'DESC' }
     })
     return { list, total }
   }

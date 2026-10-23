@@ -116,7 +116,7 @@ export class SeedService implements OnModuleInit {
       const material = ORDER_MATERIALS[i % ORDER_MATERIALS.length]!
       const staff = STAFF[i % STAFF.length]!
       const order = this.orderRepo.create({
-        // 新数据 id 大：倒推时间保证 id 升序 == 时间升序，与分页顺序一致
+        // 时间倒推：id 升序 == 创建时间升序（列表按 createDate 倒序展示，新的在前）
         orderCode: `GKSQD-${formatCompactDate(created)}-${String(i + 1).padStart(4, '0')}`,
         materialName: material.name,
         num: Math.round((12.5 + rng() * 448) * 100) / 100,
