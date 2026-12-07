@@ -21,7 +21,7 @@ vue-page-stack 的遮挡类卡死根因不存在；同时按路由 key 缓存，
 |---|---|---|---|---|
 | `include` | `string \| RegExp \| Array<string \| RegExp>` | 是 | — | 需要缓存的路由 key 白名单。字符串为逗号分隔精确匹配，正则做前缀/模糊匹配 |
 | `exclude` | 同上 | 否 | — | 排除名单，优先于 include 命中 |
-| `max` | `number \| string` | 否 | — | 缓存条目上限，超出按 LRU 淘汰最久未访问的条目 |
+| `max` | `number \| string` | 否 | — | 缓存条目上限，超出按 LRU 淘汰最久未访问的条目。字符串数字同样生效（内部 `parseInt` 解析）；`0` 视为不限制（falsy 短路，与官方一致） |
 | `keyBy` | `'path' \| 'fullPath'` | 否 | `'path'` | 缓存 key 维度 |
 | `cacheKey` | `string` | 否 | — | 显式覆盖缓存 key（优先于 keyBy 推导）。用于嵌套路由/命名视图，如 `:cache-key="route.matched[1]?.path"`；include 匹配的是覆盖后的 key |
 
@@ -105,6 +105,9 @@ onMounted + onActivated 双路径 `takePendingSelection(type)` 消费。
    标志位，离开时走真实 unmount（deactivated 不触发）。max=1 修剪当前条目时
    同理（每次跳转都是真实卸载重挂）。
 4. **max/LRU**：每次命中会把 key 标记为最新，超限淘汰最久未访问条目。
+   markPageRefresh 硬刷新重到同样会刷新 key 新鲜度（全新实例挂载提交时
+   重新入栈）——不会因重到而被误判为最旧。淘汰动作对离屏实例只触发
+   unmounted，对当前活跃实例对齐官方 resetShapeFlag 语义（见第 3 条）。
 5. **markPageRefresh 到达**：旧缓存实例 unmount、全新实例挂载并覆盖缓存条目。
    标记在渲染**提交后**才消费（render 期仅窥探）——渲染被丢弃（HMR/Suspense
    未决）时不会丢失硬刷新意图。
@@ -163,7 +166,10 @@ TSX 支持依赖：`@vitejs/plugin-vue-jsx`（vite.config.ts）+ tsconfig 的
 2. 缓存页面常驻实例：`window/document` 级监听器、定时器必须在 onDeactivated
    清理、onActivated 重建，否则会累积（KeepAlive 类方案共同约束）。
 3. 无 max 时缓存条目数 = include 命中的路由数，路由级白名单下天然有界；
-   fullPath 维度 + 正则 include 时建议配合 max。
+   fullPath 维度 + 正则 include 时建议配合 max。可运行示例见
+   `src/views/stock/stock-layout.tsx`：详情页按 path 天然多实例（每个 id 一条
+   缓存），配正则 include + `max=2` 演示 LRU 淘汰——查看第 3 个详情时最早
+   访问的详情实例被淘汰，再次进入重新挂载。
 4. 组件依赖 Vue 渲染器内部字段（公开类型未暴露，运行时存在），升级 vue 大版本
    需对照 `libs/core/packages/runtime-core/src/components/KeepAlive.ts` 复核。
 5. 开发环境下实例暴露 `__v_cache`（Map），可用于测试/调试观察缓存态。
@@ -174,8 +180,9 @@ TSX 支持依赖：`@vitejs/plugin-vue-jsx`（vite.config.ts）+ tsconfig 的
 ## 测试
 
 ```bash
-npm run test:unit   # tests/unit：34 个用例（生命周期/修剪/LRU/硬刷新提交语义/
-                    # keyBy/离屏 DOM/Transition/Suspense/vue-router 守卫/别名检测/
+npm run test:unit   # tests/unit：37 个用例（生命周期/修剪/LRU 含字符串 max、
+                    # max=0 不限制、硬刷新保鲜/硬刷新提交语义/keyBy/离屏 DOM/
+                    # Transition/Suspense/vue-router 守卫/别名检测/
                     # cacheKey 覆盖/类型不匹配防护/同 flush 双导航等）
 npm run test:e2e    # tests/e2e：9 个真实浏览器场景
                     # （缓存往返/滚动恢复/push/replace/硬刷新/表单回填/快速导航

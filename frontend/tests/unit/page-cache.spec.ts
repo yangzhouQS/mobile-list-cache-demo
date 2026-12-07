@@ -763,6 +763,71 @@ describe('PageCache', () => {
     assertHookCalls(b, [1, 1, 1, 0, 1])
   })
 
+  test('max as string number (e.g. "2") is parsed and enforced', async () => {
+    const a = createSpyView('a')
+    const b = createSpyView('b')
+    const c = createSpyView('c')
+    const ctx = await mountApp({
+      include: ['/a', '/b', '/c'],
+      max: '2',
+      views: { '/a': a, '/b': b, '/c': c },
+      initial: '/a'
+    })
+
+    await ctx.nav('/b')
+    await ctx.nav('/c') // max='2'：字符串数字同样走 parseInt，淘汰最旧的 a
+    assertHookCalls(a, [1, 1, 1, 1, 1])
+    assertHookCalls(b, [1, 1, 1, 1, 0])
+    assertHookCalls(c, [1, 1, 1, 0, 0])
+  })
+
+  test('LRU freshness survives hard-refresh re-arrival', async () => {
+    const a = createSpyView('a')
+    const b = createSpyView('b')
+    const c = createSpyView('c')
+    const ctx = await mountApp({
+      include: ['/a', '/b', '/c'],
+      max: 2,
+      views: { '/a': a, '/b': b, '/c': c },
+      initial: '/a'
+    })
+
+    await ctx.nav('/b')
+    // a 页面标记硬刷新并返回 a：到达跳过缓存全新渲染（旧实例 unmount、
+    // 新实例入缓存），a 的 key 重新成为最新
+    markPageRefresh('/a')
+    await ctx.nav('/a')
+    assertHookCalls(a, [2, 2, 2, 1, 1])
+    assertHookCalls(b, [1, 1, 1, 1, 0])
+
+    await ctx.nav('/c') // 超出 max=2：keys 顺序为 b,a,c，淘汰 b（a 因重到而保鲜）
+    assertHookCalls(a, [2, 2, 2, 2, 1])
+    assertHookCalls(b, [1, 1, 1, 1, 1])
+    assertHookCalls(c, [1, 1, 1, 0, 0])
+  })
+
+  test('max=0 is treated as unlimited (same as official falsy guard)', async () => {
+    const a = createSpyView('a')
+    const b = createSpyView('b')
+    const c = createSpyView('c')
+    const ctx = await mountApp({
+      include: ['/a', '/b', '/c'],
+      max: 0,
+      views: { '/a': a, '/b': b, '/c': c },
+      initial: '/a'
+    })
+
+    await ctx.nav('/b')
+    await ctx.nav('/c') // 3 条 > max=0，但 falsy 短路：不淘汰
+    assertHookCalls(a, [1, 1, 1, 1, 0])
+    assertHookCalls(b, [1, 1, 1, 1, 0])
+    assertHookCalls(c, [1, 1, 1, 0, 0])
+
+    await ctx.nav('/a') // a 复用原实例（created 仍为 1）证明从未被淘汰
+    assertHookCalls(a, [1, 1, 2, 1, 0])
+    assertHookCalls(c, [1, 1, 1, 1, 0])
+  })
+
   test('in-place include mutation (splice) prunes cache', async () => {
     const one = createSpyView('one')
     const two = createSpyView('two')

@@ -19,8 +19,16 @@ export default defineComponent({
     const route = useRoute()
     const router = useRouter()
 
-    /** 本模块内需要长期缓存的叶子路由（path 维度） */
-    const cacheRoutes = ['/stock/list']
+    /** 本模块内需要长期缓存的叶子路由（path 维度）：列表 + 详情页 */
+    const cacheRoutes = ['/stock/list', /^\/stock\/list\/detail\/[^/]+$/]
+
+    /**
+     * max 演示：详情页 path 含 id（/stock/list/detail/1、/detail/2…），
+     * 每个访问过的详情都是独立缓存条目，天然无界 → 用 max=2 封顶。
+     * LRU 语义：查看第 3 个详情时，最早访问的详情实例被淘汰，
+     * 再次进入该详情会重新挂载（走真实 mounted，而非缓存恢复）。
+     */
+    const cacheMax = 2
 
     const isReport = () => route.path.startsWith('/stock/report')
 
@@ -53,7 +61,7 @@ export default defineComponent({
                   return null
                 }
                 return (
-                  <PageCache include={cacheRoutes}>
+                  <PageCache include={cacheRoutes} max={cacheMax}>
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     {(() => {
                       const Comp = Component as any
